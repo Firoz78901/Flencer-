@@ -60,13 +60,13 @@ button:active{scale:.96}
 <small id="lgCaps" hidden>Caps Lock is on</small>
 <div class="lgrow"><label><input type="checkbox" id="lgRemember"> Remember my email</label><button type="button" class="link" id="lgForgot">Forgot password?</button></div>
 <button class="btn" id="lgBtn">Log In</button>
-<p class="muted">Any valid email and password will sign in locally.</p>
+
 <button type="button" class="link" data-go="signup">Create an account</button></form></div></section>
 <section class="page" id="signup"><div class="lg"><div class="lgside"><b>Flencer</b><h2>Start earning or hiring.</h2><p>One account to post jobs and complete tasks.</p></div>
 <form class="lgform" id="signupForm"><h1>Create your account</h1>
 <label for="suName">Full name</label><input id="suName" name="name" autocomplete="name" required>
 <label for="suEmail">Email</label><input id="suEmail" type="email" name="email" autocomplete="email" required>
-<label for="suPass">Password</label><div class="lgpw"><input id="suPass" type="password" autocomplete="new-password" minlength="8" required><button type="button" id="suShow" aria-pressed="false">Show</button></div>
+<label for="suPass">Password</label><div class="lgpw"><input id="suPass" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" id="suShow" aria-pressed="false">Show</button></div>
 <meter id="suMeter" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter><small id="suHint">Use 8+ characters with capital letters, numbers and symbols.</small>
 <label for="suPass2">Confirm password</label><input id="suPass2" type="password" autocomplete="new-password" required>
 <button class="btn" id="suBtn">Create Account</button>
@@ -126,6 +126,8 @@ async function load(){
     const {data,error}=await db.from('jobs').select('*').order('id',{ascending:false});
     if(error)say(error.message);
     s.jobs=(data||[]).map(r=>({category:'Business',pay:0,workers:1,time:'5 minutes',instructions:'',proof:'',...r.info,id:r.id,title:r.title,done:0,subs:[],owner:r.poster_id===me.id?s.user.name:'Employer'}));
+    const counts=(await db.rpc('job_counts')).data||[];
+    s.jobs.forEach(j=>{j.done=Number(counts.find(c=>c.job_id===String(j.id))?.done||0)});
   }
   s.works=me?((await db.rpc('my_proofs')).data||[]).map(p=>{const j=s.jobs.find(x=>x.id===p.job_id)||{};return{jobId:p.job_id,title:j.title,pay:j.pay,proof:p.note,status:p.status}}):[];
   render();route();
@@ -140,6 +142,7 @@ form('signupForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.
   if(!data.session)return say('Check your email to confirm your account');
   await load();go('home')};
 form('loginForm').onsubmit=async e=>{e.preventDefault();
+  try{const m=form('lgEmail').value;form('lgRemember').checked?localStorage.setItem('flencer_email',m):localStorage.removeItem('flencer_email')}catch(x){}
   const {error}=await db.auth.signInWithPassword({email:e.target.querySelector('[type=email]').value,password:e.target.querySelector('[type=password]').value});
   if(error)return say(error.message);
   await load();go('home')};
@@ -152,7 +155,8 @@ const oldDetail=detail;
 detail=function(){oldDetail();const f=form('proofForm');if(!f)return;
   f.querySelector('button').insertAdjacentHTML('beforebegin','<div class="field"><label>Screenshot</label><input type="file" name="shot" accept="image/*" required></div>');
   const sent='<p class="message">You have already submitted proof for this job.</p>';
-  if(me)db.rpc('has_submitted',{j:chosen}).then(r=>{if(r.data)f.outerHTML=sent});
+  const job=s.jobs.find(x=>x.id===chosen);
+  if(me)db.rpc('has_submitted',{j:chosen}).then(r=>{if(r.data)f.outerHTML=sent;else if(job&&job.done>=job.workers)f.outerHTML='<p class="message">All places for this job are filled.</p>'});
   f.onsubmit=async e=>{e.preventDefault();if(!me){say('Please log in first');return go('login')}
     const j=s.jobs.find(x=>x.id===chosen),d=new FormData(f),file=d.get('shot'),btn=f.querySelector('button');
     btn.disabled=true;
@@ -163,7 +167,7 @@ detail=function(){oldDetail();const f=form('proofForm');if(!f)return;
     btn.disabled=false;
     if(error)return say(error.code==='23505'?'You have already submitted this job':error.message);
     s.works.push({id:Date.now(),jobId:j.id,title:j.title,pay:j.pay,proof:d.get('proof'),status:'Pending'});
-    persist();say('Proof submitted');go('myworks')}};
+    await load();say('Proof submitted');go('myworks')}};
 myJobs=async function(){const box=form('employerJobs');
   if(!me){box.innerHTML='<div class="card">Please log in first.</div>';return}
   const admin=(await db.from('admins').select('user_id')).data?.length;
