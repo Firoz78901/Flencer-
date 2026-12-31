@@ -56,10 +56,10 @@ button:active{scale:.96}
 <section class="page" id="login"><div class="lg"><div class="lgside"><b>Flencer</b><h2>Small tasks. Real pay.</h2><p>Find work, submit proof and track your earnings in one place.</p></div>
 <form class="lgform" id="loginForm"><h1>Welcome back</h1><p>Sign in to your Flencer account.</p>
 <label for="lgEmail">Email</label><input id="lgEmail" type="email" name="email" autocomplete="username" required>
-<label for="lgPass">Password</label><div class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" minlength="8" required><button type="button" id="lgShow" aria-pressed="false">Show</button></div>
+<label for="lgPass">Password</label><div class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" required><button type="button" id="lgShow" aria-pressed="false">Show</button></div>
 <small id="lgCaps" hidden>Caps Lock is on</small>
 <div class="lgrow"><label><input type="checkbox" id="lgRemember"> Remember my email</label><button type="button" class="link" id="lgForgot">Forgot password?</button></div>
-<button class="btn" id="lgBtn">Log In</button>
+<p id="lgErr" role="alert" style="color:#b42318;margin:0"></p><button class="btn" id="lgBtn">Log In</button><small id="lgVer" style="color:#78869e;text-align:center">Version 3</small>
 
 <button type="button" class="link" data-go="signup">Create an account</button></form></div></section>
 <section class="page" id="signup"><div class="lg"><div class="lgside"><b>Flencer</b><h2>Start earning or hiring.</h2><p>One account to post jobs and complete tasks.</p></div>
@@ -114,6 +114,7 @@ document.getElementById('cancelEditBtn').onclick=()=>{editingJobId=null;document
 document.getElementById('jobSearch').oninput=renderFind;document.getElementById('filter').onchange=renderFind;document.getElementById('globalSearch').onkeydown=e=>{if(e.key==='Enter'){go('find');document.getElementById('jobSearch').value=e.target.value;renderFind()}}
 document.getElementById('hamb').onclick=()=>{document.getElementById('side').classList.add('open');document.getElementById('overlay').classList.add('show')};document.getElementById('overlay').onclick=closeMenu;window.addEventListener('hashchange',route);render();if(!location.hash)location.hash='home';route();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase){document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();document.getElementById('lgErr').textContent='Supabase library load হয়নি। Internet বা ad blocker দেখুন।'}}</script>
 <script>
 const db=supabase.createClient('https://eetkvnagneyswfbclaeg.supabase.co','sb_publishable_mhU8cChgVBQwP1STksrDVA_S-2NT6KV');
 let me=null;
@@ -143,8 +144,12 @@ form('signupForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.
   await load();go('home')};
 form('loginForm').onsubmit=async e=>{e.preventDefault();
   try{const m=form('lgEmail').value;form('lgRemember').checked?localStorage.setItem('flencer_email',m):localStorage.removeItem('flencer_email')}catch(x){}
-  const {error}=await db.auth.signInWithPassword({email:e.target.querySelector('[type=email]').value,password:e.target.querySelector('[type=password]').value});
-  if(error)return say(error.message);
+  const btn=form('lgBtn'),err=form('lgErr');err.style.color='#b42318';err.textContent='Supabase-এ request পাঠানো হচ্ছে…';btn.disabled=true;btn.textContent='Signing in…';
+  let error;
+  try{({error}=await Promise.race([db.auth.signInWithPassword({email:form('lgEmail').value.trim(),password:form('lgPass').value}),new Promise((_,no)=>setTimeout(()=>no(new Error('১৫ সেকেন্ডেও Supabase থেকে উত্তর আসেনি')),15000))]))}catch(x){error=x}
+  btn.disabled=false;btn.textContent='Log In';
+  if(error){err.textContent=error.message;return}
+  err.textContent='';form('lgPass').value='';
   await load();go('home')};
 form('postForm').onsubmit=async e=>{e.preventDefault();if(!me){say('Please log in first');return go('login')}
   const f=new FormData(e.target),info={category:f.get('category'),pay:+f.get('pay'),workers:+f.get('workers'),time:f.get('time'),instructions:f.get('instructions'),proof:f.get('proof')};
