@@ -59,9 +59,13 @@ button:active{scale:.96}
 <label for="lgPass">Password</label><div class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" required><button type="button" id="lgShow" aria-pressed="false">Show</button></div>
 <small id="lgCaps" hidden>Caps Lock is on</small>
 <div class="lgrow"><label><input type="checkbox" id="lgRemember"> Remember my email</label><button type="button" class="link" id="lgForgot">Forgot password?</button></div>
-<p id="lgErr" role="alert" style="color:#b42318;margin:0"></p><button class="btn" id="lgBtn">Log In</button><small id="lgVer" style="color:#78869e;text-align:center">Version 8</small>
+<p id="lgErr" role="alert" style="color:#b42318;margin:0"></p><button class="btn" id="lgBtn">Log In</button><small id="lgVer" style="color:#78869e;text-align:center">Version 9</small>
 
 <button type="button" class="link" data-go="signup">Create an account</button></form></div></section>
+<section class="page" id="newpass"><form class="card form" id="newpassForm" style="max-width:420px;margin:24px auto"><h1>Set new password</h1>
+<div class="field"><label>New password</label><input type="password" name="p1" minlength="8" autocomplete="new-password" required></div>
+<div class="field"><label>Confirm password</label><input type="password" name="p2" minlength="8" autocomplete="new-password" required></div>
+<button class="btn">Save Password</button></form></section>
 <section class="page" id="signup"><div class="lg"><div class="lgside"><b>Flencer</b><h2>Start earning or hiring.</h2><p>One account to post jobs and complete tasks.</p></div>
 <form class="lgform" id="signupForm"><h1>Create your account</h1>
 <label for="suName">Full name</label><input id="suName" name="name" autocomplete="name" required>
@@ -114,7 +118,8 @@ const b=lg('lgBtn');b.disabled=true;b.textContent='Signing in…';setTimeout(()=
 document.getElementById('cancelEditBtn').onclick=()=>{editingJobId=null;document.getElementById('postForm').reset();document.getElementById('publishJobBtn').textContent='Publish Job';document.getElementById('cancelEditBtn').style.display='none';document.getElementById('jobBudgetHint').textContent='The full budget (pay per task × workers) is reserved from deposited funds when you publish.';say('Edit cancelled')};
 document.getElementById('jobSearch').oninput=renderFind;document.getElementById('filter').onchange=renderFind;document.getElementById('globalSearch').onkeydown=e=>{if(e.key==='Enter'){go('find');document.getElementById('jobSearch').value=e.target.value;renderFind()}}
 document.getElementById('hamb').onclick=()=>{document.getElementById('side').classList.add('open');document.getElementById('overlay').classList.add('show')};document.getElementById('overlay').onclick=closeMenu;window.addEventListener('hashchange',route);render();if(!location.hash)location.hash='home';route();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</script><script>const linkError=new URLSearchParams(location.hash.slice(1)).get('error_description');</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();document.getElementById('lgErr').textContent='Supabase library load হয়নি। Internet বা ad blocker দেখুন।'}}</script>
 <script>
 const db=supabase.createClient('https://eetkvnagneyswfbclaeg.supabase.co','sb_publishable_mhU8cChgVBQwP1STksrDVA_S-2NT6KV');
@@ -216,6 +221,21 @@ const payInfo=()=>{
   form('wdInfo').textContent=b>=Number(w.elements.amount.min)?'You will receive '+(b*0.9*120-(m==='bKash'?10:0)).toFixed(2)+' taka':'Minimum withdraw: $'+w.elements.amount.min;
 };
 for(const id of ['depositForm','withdrawForm'])for(const ev of ['input','change','reset'])form(id).addEventListener(ev,()=>setTimeout(payInfo));
+form('lgForgot').onclick=async()=>{const box=form('lgErr'),m=form('lgEmail').value.trim();
+  box.style.color='#b42318';
+  if(!m){box.textContent='আগে Email ঘরে আপনার email লিখুন';return}
+  const b=form('lgForgot');b.disabled=true;
+  const {error}=await db.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});
+  b.disabled=false;
+  if(error){box.textContent=error.message;return}
+  box.style.color='#0a7a50';box.textContent='Account থাকলে reset link email-এ যাবে। Inbox ও spam দেখুন।'};
+db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setTimeout(()=>go('newpass'))});
+form('newpassForm').onsubmit=async e=>{e.preventDefault();const t=e.target,a=t.elements.p1.value;
+  if(a!==t.elements.p2.value)return say('Passwords do not match');
+  const {error}=await db.auth.updateUser({password:a});
+  if(error)return say(error.message);
+  t.reset();say('Password updated');go('home')};
+if(linkError){go('login');setTimeout(()=>{form('lgErr').textContent=linkError})}
 load();
 </script>
 </body></html>
