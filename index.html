@@ -93,7 +93,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}</st
 .av{width:46px;height:46px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#e0eaff;color:#1d4ed8;font-weight:800;flex:none}
 .uid{display:block;border:0;background:none;padding:4px 0;color:#1d4ed8;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 #user{max-width:760px}.uhead{display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(120deg,#111f40,#2563eb);color:#fff;border-radius:22px;padding:24px;margin-bottom:16px;text-align:center}.uhead h1{margin:0;color:#fff}
-.uav{width:96px;height:96px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#fff;color:#1d4ed8;font-size:38px;font-weight:800}</style><style>#myStats{min-width:0}#profile .pf{grid-template-columns:minmax(0,1fr)}</style><style>.ahf{display:flex;gap:8px;margin-bottom:8px}.ahf select,.ahq{width:100%;padding:11px;border:1px solid #cbd6e6;border-radius:12px;font:inherit;background:#fff}</style></head><body>
+.uav{width:96px;height:96px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#fff;color:#1d4ed8;font-size:38px;font-weight:800}</style><style>#myStats{min-width:0}#profile .pf{grid-template-columns:minmax(0,1fr)}</style><style>.ahf{display:flex;gap:8px;margin-bottom:8px}.ahf select,.ahq{width:100%;padding:11px;border:1px solid #cbd6e6;border-radius:12px;font:inherit;background:#fff}</style><style>.adtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.adtabs button{min-height:60px;border:1.5px solid #dbe3f0;border-radius:16px;background:#fff;font:inherit;font-weight:800;color:#152442;cursor:pointer}.adtabs button.on{background:#0b1630;border-color:#0b1630;color:#fff}</style></head><body>
 <aside class="side" id="side"><div class="brand"><div class="logo"><svg width="100%" height="100%" viewBox="7 0 200 200" aria-hidden="true"><path fill="#0f2a43" d="M50 170V80C50 52 72 30 100 30H165L145 66H102C93 66 86 73 86 82V170Z"/><path fill="none" stroke="#0e9f6e" stroke-width="23" d="M99 110L118 129L160 87"/></svg></div><div><b>Flencer</b><small>Work · Earn · Grow</small></div></div><button class="post" data-go="post">Post a Job</button><nav class="nav"><a href="#home" data-route="home">Home</a><a href="#find" data-route="find">Find Job</a><a href="#myjobs" data-route="myjobs">My Jobs</a><a href="#myworks" data-route="myworks">My Works</a><a href="#wallet" data-route="wallet">Wallet</a><a href="#deposit" data-route="deposit">Deposit</a><a href="#withdraw" data-route="withdraw">Withdraw</a><a href="#referral" data-route="referral">Referral</a><a href="#profile" data-route="profile">Profile</a><a href="#messages" data-route="messages">Messages</a><a href="#settings" data-route="settings">Settings</a><a href="#terms" data-route="terms">Terms</a><a href="#admin" data-route="admin" id="adLink" hidden>Admin Dashboard</a></nav><div class="spacer"></div><a href="#login" style="color:#c8d5ed;text-decoration:none;padding:10px">Login / Sign Up</a></aside><div class="overlay" id="overlay"></div>
 <div class="main"><header class="top"><button class="hamb" id="hamb">☰</button><button type="button" class="tbrand" data-go="home" aria-label="Flencer home"><svg width="34" height="34" viewBox="7 0 200 200" aria-hidden="true"><path fill="#0f2a43" d="M50 170V80C50 52 72 30 100 30H165L145 66H102C93 66 86 73 86 82V170Z"/><path fill="none" stroke="#0e9f6e" stroke-width="23" d="M99 110L118 129L160 87"/></svg><b>Flencer</b></button><button type="button" class="tbal" id="topBal" data-go="withdraw" aria-label="Withdraw balance" hidden></button><div class="topright"><button data-go="messages" class="msgbtn" aria-label="Messages"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M3 5l9 7 9-7"/></svg></button><div class="avatar" id="avatar">F</div><span id="topName">Flencer User</span><button id="topSignup" class="btn" data-go="login" hidden>Sign In</button></div></header><main class="content">
 <section class="page" id="home">
@@ -178,7 +178,7 @@ addEventListener('DOMContentLoaded',()=>{new MutationObserver(sync).observe(g('t
 <label for="lgPass">Password</label><div class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" required><button type="button" id="lgShow" aria-pressed="false">Show</button></div>
 <small id="lgCaps" hidden>Caps Lock is on</small>
 <div class="lgrow"><label><input type="checkbox" id="lgRemember"> Remember my email</label><button type="button" class="link" id="lgForgot">Forgot password?</button></div>
-<p id="lgErr" role="alert" style="color:#b42318;margin:0"></p><button class="btn" id="lgBtn">Log In</button><small id="lgVer" style="color:#78869e;text-align:center">Version 36</small>
+<p id="lgErr" role="alert" style="color:#b42318;margin:0"></p><button class="btn" id="lgBtn">Log In</button><small id="lgVer" style="color:#78869e;text-align:center">Version 38</small>
 
 <button type="button" class="link" data-go="signup">Create an account</button></form></div></section>
 <section class="page" id="newpass"><form class="card form" id="newpassForm" style="max-width:420px;margin:24px auto"><h1>Set new password</h1>
@@ -540,8 +540,10 @@ var authReady=false;
 const PRIVATE=['post','myjobs','myworks','wallet','deposit','depamt','deptrx','withdraw','wdform','history','profile','messages'];
 function guard(){if(authReady&&!me&&PRIVATE.includes(location.hash.slice(1))){location.replace('#login');say('Please log in first')}}
 addEventListener('hashchange',guard);
+function countryName(c){if(!/^[A-Z]{2}$/.test(c||'')||c==='XX')return 'Unknown';
+  try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)}catch(x){return c}}
 async function loadIps(){const rows=me?(await db.rpc('admin_ips')).data||[]:[];
-  form('adIps').innerHTML=rows.map(r=>`<div class="hrow"><div><b>${safe(r.ip)}</b><small>UID ${safe(r.id_no||'-')} · ${safe(r.email)}<br>Last seen ${safe(new Date(r.last_seen).toLocaleString())}</small></div>${r.accounts>1?`<div class="hr"><span class="st Rejected">${Number(r.accounts)} accounts</span></div>`:''}</div>`).join('')||'<div class="card">Nothing here.</div>'}
+  form('adIps').innerHTML=rows.map(r=>`<div class="hrow"><div><b>${safe(r.ip)} · ${safe(countryName(r.country))}</b><small>UID ${safe(r.id_no||'-')} · ${safe(r.email)}<br>Last seen ${safe(new Date(r.last_seen).toLocaleString())}</small></div>${r.accounts>1?`<div class="hr"><span class="st Rejected">${Number(r.accounts)} accounts</span></div>`:''}</div>`).join('')||'<div class="card">Nothing here.</div>'}
 addEventListener('hashchange',()=>{if(location.hash==='#admin')loadIps()});
 let hist=[];
 function drawHist(){const k=form('ahKind').value,t=form('ahStat').value,q=form('ahFind').value.trim().toLowerCase();
@@ -553,6 +555,13 @@ async function loadAdHist(){hist=me?(await db.rpc('admin_history')).data||[]:[];
 for(const i of ['ahKind','ahStat','ahFind'])form(i).oninput=drawHist;
 addEventListener('hashchange',()=>{if(location.hash==='#admin')loadAdHist()});
 document.addEventListener('click',e=>{if(e.target.closest('#admin [data-req]'))setTimeout(loadAdHist,2500)});
+(()=>{const page=form('admin'),nav=document.createElement('div');nav.className='adtabs';
+  const heads=[...page.querySelectorAll(':scope > .head')];heads[0].before(nav);
+  const panels=heads.map(h=>{const box=document.createElement('div');box.hidden=true;h.before(box);box.append(h);
+    while(box.nextSibling&&!(box.nextSibling.classList?.contains('head')))box.append(box.nextSibling);
+    const b=document.createElement('button');b.type='button';b.textContent=h.textContent.trim();nav.append(b);
+    b.onclick=()=>{const open=box.hidden;panels.forEach(p=>{p.box.hidden=true;p.b.classList.remove('on')});box.hidden=!open;b.classList.toggle('on',open)};
+    return{box,b}})})();
 load().then(()=>{if(location.hash==='#admin')loadAdHist();if(me)db.rpc('log_ip').then(()=>{if(location.hash==='#admin')loadIps()});return loadMine()}).finally(()=>document.documentElement.classList.remove('booting'));
 </script>
 <style>
